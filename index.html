@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Курс: ИИ для государственных служащих</title>
+    <style>
+        :root {
+            --primary: #1e3a5f;
+            --primary-light: #2d5a8a;
+            --accent: #b8860b;
+            --bg: #f8f9fa;
+            --white: #ffffff;
+            --text: #2c3e50;
+            --text-light: #5a6c7d;
+            --border: #dce3e8;
+            --success: #1e7e34;
+            --warning: #c9a227;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.65;
+        }
+        
+        /* Header */
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 1.5rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        
+        .header-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        header h1 {
+            font-size: 1.35rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+        
+        .header-badge {
+            background: var(--accent);
+            padding: 0.35rem 0.9rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        /* Progress */
+        .progress-wrap {
+            background: rgba(255,255,255,0.2);
+            height: 4px;
+            position: fixed;
+            top: 72px;
+            left: 0;
+            right: 0;
+            z-index: 99;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.2s;
+        }
+        
+        /* Layout */
+        .container {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            max-width: 1400px;
+            margin: 0 auto;
+            min-height: calc(100vh - 76px);
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            background: var(--white);
+            border-right: 1px solid var(--border);
+            padding: 1.5rem 0;
+            position: sticky;
+            top: 76px;
+            height: calc(100vh - 76px);
+            overflow-y: auto;
+        }
+        
+        .nav-group { margin-bottom: 1.5rem; }
+        
+        .nav-title {
+            padding: 0 1.25rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+        }
+        
+        .nav-link {
+            display: block;
+            padding: 0.55rem 1.25rem;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 0.9rem;
+            border-left: 3px solid transparent;
+            transition: all 0.15s;
+        }
+        
+        .nav-link:hover {
+            background: var(--bg);
+            color: var(--primary);
+        }
+        
+        .nav-link.active {
+            background: #e8f0f8;
+            border-left-color: var(--primary);
+            color: var(--primary);
+            font-weight: 500;
+        }
+        
+        .nav-link.sub {
+            padding-left: 2rem;
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+        
+        /* Main */
+        main {
+            padding: 2rem 2.5rem;
+        }
+        
+        /* Sections */
+        .section {
+            background: var(--white);
+            border-radius: 6px;
+            margin-bottom: 1.25rem;
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+        
+        .section-header {
+            background: var(--primary);
+            color: white;
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+        }
+        
+        .section-header:hover { background: var(--primary-light); }
+        
+        .section-header h2 {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        
+        .section-toggle {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.25s;
+        }
+        
+        .section.collapsed .section-toggle { transform: rotate(-90deg); }
+        .section.collapsed .section-body { display: none; }
+        
+        .section-body { padding: 1.5rem; }
+        
+        /* Block Header */
+        .block-title {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 0.85rem 1.25rem;
+            margin: -1.5rem -1.5rem 1.5rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            letter-spacing: 0.02em;
+        }
+        
+        /* Cards */
+        .card {
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+        
+        .card-header {
+            background: var(--bg);
+            padding: 0.9rem 1.25rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .card-header:hover { background: #eef2f5; }
+        
+        .card-title {
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 0.95rem;
+        }
+        
+        .card-toggle {
+            color: var(--text-light);
+            font-size: 0.8rem;
+            transition: transform 0.2s;
+        }
+        
+        .card.collapsed .card-toggle { transform: rotate(-90deg); }
+        .card.collapsed .card-body { display: none; }
+        
+        .card-body { padding: 1.25rem; }
+        
+        /* Service Grid */
+        .service-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 0.75rem;
+        }
+        
+        .service-item {
+            background: var(--bg);
+            padding: 0.75rem 1rem;
+            border-radius: 5px;
+            border-left: 3px solid var(--primary);
+            display: flex;
+            align-items: baseline;
+            gap: 0.5rem;
+        }
+        
+        .service-name {
+            font-weight: 600;
+            color: var(--primary);
+            white-space: nowrap;
+        }
+        
+        .service-desc {
+            color: var(--text-light);
+            font-size: 0.88rem;
+        }
+        
+        /* Ranked List */
+        .ranked-list { counter-reset: rank; }
+        
+        .ranked-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            counter-increment: rank;
+        }
+        
+        .ranked-item:last-child { border-bottom: none; }
+        
+        .ranked-item::before {
+            content: counter(rank);
+            min-width: 28px;
+            height: 28px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-right: 1rem;
+        }
+        
+        .ranked-name { font-weight: 600; }
+        .ranked-desc { color: var(--text-light); font-size: 0.9rem; margin-top: 0.2rem; }
+        
+        /* Info Boxes */
+        .info-box {
+            padding: 1rem 1.25rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+            border-left: 4px solid;
+        }
+        
+        .info-box.note { background: #fffcf0; border-color: var(--warning); }
+        .info-box.tip { background: #f0f9f4; border-color: var(--success); }
+        .info-box.warning { background: #fef5f5; border-color: #c0392b; }
+        
+        .info-box-title {
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        /* Typography */
+        h3 {
+            color: var(--primary);
+            font-size: 0.95rem;
+            margin: 1.5rem 0 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border);
+        }
+        
+        p { margin-bottom: 0.75rem; color: var(--text-light); }
+        
+        ul { margin: 0.75rem 0; padding-left: 1.5rem; }
+        li { margin-bottom: 0.4rem; color: var(--text-light); }
+        
+        .tag {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            background: var(--success);
+            color: white;
+            border-radius: 3px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-right: 0.5rem;
+        }
+        
+        /* Conclusion */
+        .conclusion {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 6px;
+            margin-top: 1.5rem;
+        }
+        
+        .conclusion h2 { margin-bottom: 1rem; font-size: 1.15rem; }
+        .conclusion p { color: rgba(255,255,255,0.9); }
+        .conclusion li { color: rgba(255,255,255,0.9); }
+        
+        /* Mobile */
+        @media (max-width: 900px) {
+            .container { grid-template-columns: 1fr; }
+            .sidebar { display: none; }
+            main { padding: 1.5rem; }
+        }
+        
+        /* Print */
+        @media print {
+            .sidebar, header, .progress-wrap { display: none; }
+            .section.collapsed .section-body { display: block; }
+            .card.collapsed .card-body { display: block; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-inner">
+            <h1>Искусственный интеллект для государственных служащих</h1>
+            <span class="header-badge">Предложения по курсу</span>
+        </div>
+    </header>
+    
+    <div class="progress-wrap"><div class="progress-bar" id="progress"></div></div>
+    
+    <div class="container">
+        <nav class="sidebar">
+            <div class="nav-group">
+                <div class="nav-title">Справочник</div>
+                <a href="#s1" class="nav-link">Раздел 1. Перечень нейросетей</a>
+                <a href="#s2" class="nav-link">Раздел 2. Классификация</a>
+            </div>
+            <div class="nav-group">
+                <div class="nav-title">Структура курса</div>
+                <a href="#s3" class="nav-link">Раздел 3. Программа</a>
+                <a href="#blockA" class="nav-link sub">Блок А. Теория</a>
+                <a href="#blockB" class="nav-link sub">Блок Б. Документы</a>
+                <a href="#blockC" class="nav-link sub">Блок В. Процессы</a>
+                <a href="#blockD" class="nav-link sub">Блок Г. Безопасность</a>
+                <a href="#blockE" class="nav-link sub">Блок Д. Контроль</a>
+            </div>
+            <div class="nav-group">
+                <div class="nav-title">Итоги</div>
+                <a href="#conclusion" class="nav-link">Заключение</a>
+            </div>
+        </nav>
+        
+        <main>
+            <!-- РАЗДЕЛ 1 -->
+            <div class="section" id="s1">
+                <div class="section-header" onclick="toggle(this.parentElement)">
+                    <h2>РАЗДЕЛ 1. ПЕРЕЧЕНЬ НЕЙРОСЕТЕЙ, ДОСТУПНЫХ БЕЗ VPN</h2>
+                    <span class="section-toggle">▼</span>
+                </div>
+                <div class="section-body">
+                    <p>Перечень нейросетевых сервисов, доступных на территории Российской Федерации без использования средств обхода блокировок:</p>
+                    <div class="service-grid">
+                        <div class="service-item"><span class="service-name">Алиса AI</span><span class="service-desc">— универсальный ИИ</span></div>
+                        <div class="service-item"><span class="service-name">DeepSeek</span><span class="service-desc">— универсальный ИИ</span></div>
+                        <div class="service-item"><span class="service-name">Qwen</span><span class="service-desc">— универсальный ИИ</span></div>
+                        <div class="service-item"><span class="service-name">Le Chat</span><span class="service-desc">— универсальный ИИ</span></div>
+                        <div class="service-item"><span class="service-name">GigaChat</span><span class="service-desc">— универсальный ИИ</span></div>
+                        <div class="service-item"><span class="service-name">Kimi</span><span class="service-desc">— ИИ, презентации</span></div>
+                        <div class="service-item"><span class="service-name">Retext AI</span><span class="service-desc">— обработка текста</span></div>
+                        <div class="service-item"><span class="service-name">Gerwin</span><span class="service-desc">— генератор контента</span></div>
+                        <div class="service-item"><span class="service-name">LLM Arena</span><span class="service-desc">— сравнение моделей</span></div>
+                        <div class="service-item"><span class="service-name">Сократик</span><span class="service-desc">— презентации</span></div>
+                        <div class="service-item"><span class="service-name">Фокус</span><span class="service-desc">— презентации</span></div>
+                        <div class="service-item"><span class="service-name">Писец</span><span class="service-desc">— расшифровка аудио</span></div>
+                        <div class="service-item"><span class="service-name">Gamma</span><span class="service-desc">— презентации*</span></div>
+                        <div class="service-item"><span class="service-name">Replika</span><span class="service-desc">— ИИ-компаньон*</span></div>
+                        <div class="service-item"><span class="service-name">Stable Diffusion</span><span class="service-desc">— изображения</span></div>
+                    </div>
+                    <p style="font-size:0.85rem;margin-top:1rem;color:var(--text-light);">* Оплата через посредников</p>
+                </div>
+            </div>
+            
+            <!-- РАЗДЕЛ 2 -->
+            <div class="section" id="s2">
+                <div class="section-header" onclick="toggle(this.parentElement)">
+                    <h2>РАЗДЕЛ 2. КЛАССИФИКАЦИЯ НЕЙРОСЕТЕЙ</h2>
+                    <span class="section-toggle">▼</span>
+                </div>
+                <div class="section-body">
+                    <p>Классификация по смысловым группам. Внутри каждой группы — в порядке убывания функциональности.</p>
+                    
+                    <h3>2.1. Универсальные ИИ-чатботы</h3>
+                    <div class="info-box note">
+                        <div class="info-box-title">📌 Примечание</div>
+                        Нумерация условная — каждый сервис имеет свои сильные и слабые стороны.
+                    </div>
+                    <div class="ranked-list">
+                        <div class="ranked-item"><div><div class="ranked-name">Le Chat (Mistral)</div><div class="ranked-desc">Документы до 10 МБ (50 МБ PRO за $15), оплата российской картой</div></div></div>
+                        <div class="ranked-item"><div><div class="ranked-name">DeepSeek</div><div class="ranked-desc">Чтение DOCX и Excel с ограничениями</div></div></div>
+                        <div class="ranked-item"><div><div class="ranked-name">GigaChat</div><div class="ranked-desc">Презентации, изображения, анализ текста, чтение файлов</div></div></div>
+                        <div class="ranked-item"><div><div class="ranked-name">Qwen</div><div class="ranked-desc">Аналогичен GigaChat, без чтения документов</div></div></div>
+                        <div class="ranked-item"><div><div class="ranked-name">Алиса AI</div><div class="ranked-desc">Базовый функционал</div></div></div>
+                    </div>
+                    
+                    <h3>2.2. Создание презентаций</h3>
+                    <div class="ranked-list">
+                        <div class="ranked-item"><div><div class="ranked-name">Gamma</div><div class="ranked-desc">Не оплачивается российской картой</div></div></div>
+                        <div class="ranked-item"><div><div class="ranked-name">Kimi</div><div class="ranked-desc">Не оплачивается российской картой</div></div></div>
+                        <div class="ranked-item"><div><div class="ranked-name">Сократик</div><div class="ranked-desc">469 ₽/мес. без водяного знака</div></div></div>
+                        <div class="ranked-item"><div><div class="ranked-name">Фокус</div><div class="ranked-desc">Ограниченный функционал</div></div></div>
+                    </div>
+                    
+                    <h3>2.3–2.7. Специализированные инструменты</h3>
+                    <div class="service-grid" style="margin-top:1rem;">
+                        <div class="service-item"><span class="service-name">Gerwin</span><span class="service-desc">— генерация текста</span></div>
+                        <div class="service-item"><span class="service-name">Retext AI</span><span class="service-desc">— обработка текста</span></div>
+                        <div class="service-item"><span class="service-name">Stable Diffusion</span><span class="service-desc">— изображения (локально)</span></div>
+                        <div class="service-item"><span class="service-name">Писец</span><span class="service-desc">— аудио (5ч = 1290₽)</span></div>
+                        <div class="service-item"><span class="service-name">Replika</span><span class="service-desc">— ИИ-компаньон</span></div>
+                        <div class="service-item"><span class="service-name">LLM Arena</span><span class="service-desc">— сравнение моделей</span></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- РАЗДЕЛ 3 -->
+            <div class="section" id="s3">
+                <div class="section-header" onclick="toggle(this.parentElement)">
+                    <h2>РАЗДЕЛ 3. ПРЕДЛАГАЕМАЯ СТРУКТУРА КУРСА</h2>
+                    <span class="section-toggle">▼</span>
+                </div>
+                <div class="section-body">
+                    
+                    <!-- БЛОК А -->
+                    <div id="blockA">
+                        <div class="block-title">БЛОК А. ТЕОРЕТИЧЕСКИЕ ОСНОВЫ</div>
+                        
+                        <div class="card">
+                            <div class="card-header" onclick="toggle(this.parentElement)">
+                                <span class="card-title">Тема 1. Введение в курс</span>
+                                <span class="card-toggle">▼</span>
+                            </div>
+                            <div class="card-body">
+                                <p>Краткое объяснение принципов работы нейросетей:</p>
+                                <ul>
+                                    <li>сущность промт-инжиниринга;</li>
+                                    <li>природа галлюцинаций и недостоверных фактов в ответах ИИ.</li>
+                                </ul>
+                                <div class="info-box tip">
+                                    <div class="info-box-title">✓ Ожидаемый результат</div>
+                                    Слушатель осознает, что нейросеть — математическая модель вероятностного предсказания. Понимание контекстного окна и необходимости использования разных моделей.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header" onclick="toggle(this.parentElement)">
+                                <span class="card-title">Тема 2. Основы промт-инжиниринга</span>
+                                <span class="card-toggle">▼</span>
+                            </div>
+                            <div class="card-body">
+                                <p>Структура эффективного промта, роль контекста, примеры удачных и неудачных запросов.</p>
+                                <p>Типовые конструкции: «Ты эксперт в [сфера]. При выполнении заданий используй лучшие стратегии и паттерны».</p>
+                                <div class="info-box note">
+                                    <div class="info-box-title">💡 Практический пример</div>
+                                    Создание чата в GigaChat с названием «Улучшение промтов» для итеративной доработки запросов.
+                                </div>
+                                <div class="info-box tip">
+                                    <div class="info-box-title">📋 Рекомендация</div>
+                                    Построить курс на базе GigaChat — закрывает все потребности кроме генерации документов.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- БЛОК Б -->
+                    <div id="blockB">
+                        <div class="block-title">БЛОК Б. ПРАКТИЧЕСКИЕ НАВЫКИ РАБОТЫ С ДОКУМЕНТАМИ</div>
+                        
+                        <div class="card">
+                            <div class="card-header" onclick="toggle(this.parentElement)">
+                                <span class="card-title">Тема 3. Работа с текстовыми документами</span>
+                                <span class="card-toggle">▼</span>
+                            </div>
+                            <div class="card-body">
+                                <p>Анализ и обобщение документов, извлечение тезисов, упрощение формулировок, перевод с «канцелярита».</p>
+                                <p><span class="tag">GigaChat</span></p>
+                                <div class="info-box note">
+                                    <div class="info-box-title">📝 Методическая рекомендация</div>
+                                    Достаточное количество примеров + проверка «интуиции» в тестовом задании.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header" onclick="toggle(this.parentElement)">
+                                <span class="card-title">Тема 4. Ответы на обращения граждан</span>
+                                <span class="card-toggle">▼</span>
+                            </div>
+                            <div class="card-body">
+                                <p>Анализ обращения, структура ответа, деловой стиль, проверка ссылок на законодательство.</p>
+                                <p><span class="tag">GigaChat</span> лучшее знание российского законодательства</p>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header" onclick="toggle(this.parentElement)">
+                                <span class="card-title">Тема 5. Работа с таблицами и данными</span>
+                                <span class="card-toggle">▼</span>
+                            </div>
+                            <div class="card-body">
+                                <p>Анализ табличных данных, формулирование выводов, поиск аномалий, аналитические справки.</p>
+                                <p><span class="tag">GigaChat</span></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- БЛОК В -->
+                    <div id="blockC">
+                        <div class="block-title">БЛОК В. ОРГАНИЗАЦИЯ РАБОЧИХ ПРОЦЕССОВ</div>
+                        
+                        <div class="card">
+                            <div class="card-header" onclick="toggle(this.parentElement)">
+                                <span class="card-title">Тема 6. Подготовка к совещаниям</span>
+                                <span class="card-toggle">▼</span>
+                            </div>
+                            <div class="card-body">
+                                <p>Формирование повестки, тезисы для выступления, протокол, вопросы для обсуждения.</p>
+                                <p><span class="tag">GigaChat</span> с загрузкой файлов</p>
+                                <div class="info-box note">
+                                    <div class="info-box-title">💬 Пример промта</div>
+                                    «Сегодня совещание с участием: [участники]. На основе документа определи возможные вопросы».
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header" onclick="toggle(this.parentElement)">
+                                <span class="card-title">Тема 7. Анализ аудиозаписей</span>
+                                <span class="card-toggle">▼</span>
+                            </div>
+                            <div class="card-body">
+                                <p>Краткие сводки по аудиозаписям встреч, конференций и совещаний.</p>
+                                <p><span class="tag">GigaChat</span></p>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header" onclick="toggle(this.parentElement)">
+                                <span class="card-title">Тема 8. Презентации и отчёты</span>
+                                <span class="card-toggle">▼</span>
+                            </div>
+                            <div class="card-body">
+                                <p>Структурирование информации, генерация слайдов, визуализация данных.</p>
+                                <p><span class="tag">GigaChat</span></p>
+                                <div class="info-box warning">
+                                    <div class="info-box-title">⚠️ Ограничение</div>
+                                    Генерация готовых документов затруднена — нет доступного решения для автоматической генерации файлов.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header" onclick="toggle(this.parentElement)">
+                                <span class="card-title">Тема 9. Планирование задач</span>
+                                <span class="card-toggle">▼</span>
+                            </div>
+                            <div class="card-body">
+                                <p>Декомпозиция крупных задач, планы работы, тайм-менеджмент.</p>
+                                <p><span class="tag">GigaChat</span></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- БЛОК Г -->
+                    <div id="blockD">
+                        <div class="block-title">БЛОК Г. БЕЗОПАСНОСТЬ И ОГРАНИЧЕНИЯ</div>
+                        
+                        <div class="card">
+                            <div class="card-header" onclick="toggle(this.parentElement)">
+                                <span class="card-title">Тема 10. Ограничения и риски ИИ</span>
+                                <span class="card-toggle">▼</span>
+                            </div>
+                            <div class="card-body">
+                                <p>Запрещено загружать в нейросети:</p>
+                                <ul>
+                                    <li>персональные данные;</li>
+                                    <li>сведения, составляющие служебную тайну;</li>
+                                    <li>иную конфиденциальную информацию.</li>
+                                </ul>
+                                <p>Методы проверки фактов, юридические аспекты использования ИИ на госслужбе.</p>
+                                <div class="info-box tip">
+                                    <div class="info-box-title">➕ Дополнительно</div>
+                                    Возможно руководство по локальному развёртыванию LLM (Llama и др.).
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- БЛОК Д -->
+                    <div id="blockE">
+                        <div class="block-title">БЛОК Д. СПРАВОЧНЫЕ МАТЕРИАЛЫ И КОНТРОЛЬ</div>
+                        
+                        <div class="card">
+                            <div class="card-header" onclick="toggle(this.parentElement)">
+                                <span class="card-title">Тема 11. Банк промтов</span>
+                                <span class="card-toggle">▼</span>
+                            </div>
+                            <div class="card-body">
+                                <p>Систематизация всех промтов курса по тематике применения.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header" onclick="toggle(this.parentElement)">
+                                <span class="card-title">Тема 12. Итоговое тестирование</span>
+                                <span class="card-toggle">▼</span>
+                            </div>
+                            <div class="card-body">
+                                <p>Тест с вариантами ответа для проверки усвоения материала.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header" onclick="toggle(this.parentElement)">
+                                <span class="card-title">Тема 13. Обратная связь</span>
+                                <span class="card-toggle">▼</span>
+                            </div>
+                            <div class="card-body">
+                                <p>Сбор отзывов и предложений для совершенствования курса.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ЗАКЛЮЧЕНИЕ -->
+            <div class="conclusion" id="conclusion">
+                <h2>ЗАКЛЮЧЕНИЕ</h2>
+                <p>Основная цель курса — привитие «интуиции в работе с нейросетями». Проблема взрослого поколения — непонимание интерфейса, функционала, полезности новых инструментов.</p>
+                <p style="margin-top:1rem;"><strong>«Интуиция в ИИ» включает:</strong></p>
+                <ul style="margin-top:0.5rem;">
+                    <li>понимание того, что будет работать в рамках конкретной задачи</li>
+                    <li>понимание ограничений (контекстное окно, размер файлов)</li>
+                    <li>умение настроить чат под себя и свою деятельность</li>
+                </ul>
+            </div>
+        </main>
+    </div>
+    
+    <script>
+        function toggle(el) { el.classList.toggle('collapsed'); }
+        
+        // Progress bar
+        window.addEventListener('scroll', () => {
+            const h = document.documentElement.scrollHeight - window.innerHeight;
+            document.getElementById('progress').style.width = (window.scrollY / h * 100) + '%';
+        });
+        
+        // Active nav
+        const links = document.querySelectorAll('.nav-link');
+        const sections = document.querySelectorAll('.section, .conclusion');
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(s => { if (scrollY >= s.offsetTop - 120) current = s.id; });
+            links.forEach(l => {
+                l.classList.remove('active');
+                if (l.getAttribute('href') === '#' + current) l.classList.add('active');
+            });
+        });
+        
+        // Smooth scroll
+        links.forEach(l => l.addEventListener('click', e => {
+            e.preventDefault();
+            document.querySelector(l.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' });
+        }));
+    </script>
+</body>
+</html>
